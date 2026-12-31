@@ -1,21 +1,19 @@
 import { useRef } from 'react'
-import { motion, useMotionValue, useSpring } from 'framer-motion'
+import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion'
 
-export default function MagneticButton({ children, className = '', strength = 0.3, ...props }) {
+export default function MagneticButton({ children, className = '', strength = 0.18, ...props }) {
   const ref = useRef(null)
+  const reduce = useReducedMotion()
   const x = useMotionValue(0)
   const y = useMotionValue(0)
-
-  const springX = useSpring(x, { stiffness: 150, damping: 15, mass: 0.1 })
-  const springY = useSpring(y, { stiffness: 150, damping: 15, mass: 0.1 })
+  const springX = useSpring(x, { stiffness: 220, damping: 20, mass: 0.2 })
+  const springY = useSpring(y, { stiffness: 220, damping: 20, mass: 0.2 })
 
   const handleMouseMove = (e) => {
-    if (!ref.current) return
+    if (reduce || !ref.current || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const rect = ref.current.getBoundingClientRect()
-    const centerX = rect.left + rect.width / 2
-    const centerY = rect.top + rect.height / 2
-    x.set((e.clientX - centerX) * strength)
-    y.set((e.clientY - centerY) * strength)
+    x.set((e.clientX - (rect.left + rect.width / 2)) * strength)
+    y.set((e.clientY - (rect.top + rect.height / 2)) * strength)
   }
 
   const handleMouseLeave = () => {
@@ -26,10 +24,10 @@ export default function MagneticButton({ children, className = '', strength = 0.
   return (
     <motion.div
       ref={ref}
-      style={{ x: springX, y: springY }}
+      style={reduce ? undefined : { x: springX, y: springY }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={className}
+      className={`inline-flex ${className}`}
       {...props}
     >
       {children}

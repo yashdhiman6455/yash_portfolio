@@ -1,14 +1,30 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-export default function useCountUp(end, duration = 2000, startOnView = true) {
+export default function useCountUp(end, duration = 1400, startOnView = true) {
   const [count, setCount] = useState(0)
   const ref = useRef(null)
   const hasAnimated = useRef(false)
 
+  const animate = useCallback(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(end)
+      return
+    }
+    const startTime = performance.now()
+    const step = (currentTime) => {
+      const elapsed = currentTime - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setCount(Math.floor(eased * end))
+      if (progress < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  }, [end, duration])
+
   useEffect(() => {
     if (!startOnView) {
       animate()
-      return
+      return undefined
     }
 
     const observer = new IntersectionObserver(
@@ -23,19 +39,7 @@ export default function useCountUp(end, duration = 2000, startOnView = true) {
 
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
-  }, [end, duration])
-
-  function animate() {
-    const startTime = performance.now()
-    const step = (currentTime) => {
-      const elapsed = currentTime - startTime
-      const progress = Math.min(elapsed / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setCount(Math.floor(eased * end))
-      if (progress < 1) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  }
+  }, [animate, startOnView])
 
   return { count, ref }
 }

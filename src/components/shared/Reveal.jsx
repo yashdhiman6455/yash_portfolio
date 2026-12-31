@@ -1,27 +1,27 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { EASE } from '../../lib/motion'
 
-export default function Reveal({ children, className = '', delay = 0, y = 30, rotateX = 0 }) {
+export default function Reveal({ children, className = '', delay = 0, y = 22, clip = false }) {
   const reduce = useReducedMotion()
+  const initial = reduce
+    ? { opacity: 0 }
+    : clip
+      ? { opacity: 0, clipPath: 'inset(0 0 12% 0)' }
+      : { opacity: 0, y }
+
+  const visible = reduce
+    ? { opacity: 1 }
+    : clip
+      ? { opacity: 1, clipPath: 'inset(0 0 0% 0)' }
+      : { opacity: 1, y: 0 }
 
   return (
     <motion.div
       className={className}
-      initial={{
-        opacity: 0,
-        y: reduce ? 0 : y,
-        filter: reduce ? 'none' : 'blur(6px)',
-        rotateX: reduce ? 0 : rotateX,
-        transformPerspective: 1200,
-      }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-        filter: 'blur(0px)',
-        rotateX: 0,
-      }}
+      initial={initial}
+      whileInView={visible}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.8, ease: EASE, delay }}
+      transition={{ duration: 0.7, ease: EASE, delay: reduce ? 0 : delay }}
     >
       {children}
     </motion.div>

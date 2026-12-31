@@ -1,29 +1,25 @@
-import { ArrowUpRight, BookOpen, ExternalLink, Lock, Sparkles } from 'lucide-react'
+import { BookOpen, ExternalLink, Lock } from 'lucide-react'
 import { GitHubIcon } from './shared/BrandIcons'
-import CardTilt from './shared/CardTilt'
+import Badge from './shared/Badge'
+import Button, { AnimatedArrow } from './shared/Button'
+import Card, { CardBody, CardMedia } from './shared/Card'
 import ProjectPreview from './ProjectPreview'
-import Button from './shared/Button'
+
+function hasValidUrl(url) {
+  return Boolean(url) && url !== 'YOUR_GITHUB_URL' && url !== 'YOUR_SITE_URL'
+}
 
 function StatusBadge({ project }) {
-  const styles = {
-    featured: 'border-accent/30 bg-accent/10 text-accent shadow-sm shadow-accent/10',
-    building: 'border-status/30 bg-status/10 text-status',
-    standard: 'border-line-strong/50 bg-surface-2/60 text-muted',
-  }
-  const kind = project.featured ? 'featured' : project.status === 'Currently Building' ? 'building' : 'standard'
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium ${styles[kind]}`}>
-      {project.status === 'Currently Building' && (
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-status" aria-hidden="true" />
-      )}
-      {project.status}
-    </span>
+    <Badge variant={project.featured ? 'accent' : 'neutral'}>{project.status}</Badge>
   )
 }
 
 function ProjectActions({ project, onOpenCaseStudy, onShowCredentials, size = 'sm' }) {
-  const hasDemo = project.links.demo
+  const hasDemo = hasValidUrl(project.links.demo)
+  const hasGithub = hasValidUrl(project.links.github)
   const hasCredentials = hasDemo && project.demoCredentials?.length > 0
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2.5">
@@ -33,23 +29,30 @@ function ProjectActions({ project, onOpenCaseStudy, onShowCredentials, size = 's
             Live Demo
           </Button>
         )}
-        <Button href={project.links.github} variant="secondary" size={size}>
-          <GitHubIcon size={14} />
-          View GitHub
-        </Button>
-        <Button variant="ghost" size={size} onClick={() => onOpenCaseStudy(project)} aria-label={`Open case study for ${project.name}`}>
+        {hasGithub && (
+          <Button href={project.links.github} variant="secondary" size={size}>
+            <GitHubIcon size={14} />
+            View GitHub
+          </Button>
+        )}
+        <Button
+          variant="link"
+          size="link"
+          onClick={() => onOpenCaseStudy(project)}
+          aria-label={`Open case study for ${project.name}`}
+        >
           <BookOpen size={14} />
           Case Study
-          <ArrowUpRight size={13} className="text-faint" />
+          <AnimatedArrow size={14} />
         </Button>
       </div>
       {hasCredentials && (
         <button
           type="button"
           onClick={() => onShowCredentials(project)}
-          className="inline-flex w-fit items-center gap-2 rounded-lg border border-line-strong/50 bg-background/40 px-3 py-1.5 text-xs font-medium text-muted transition-all duration-300 hover:border-accent/50 hover:text-accent hover:bg-accent/5 hover:shadow-sm hover:shadow-accent/5"
+          className="inline-flex w-fit items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-xs font-medium text-muted transition-colors duration-300 hover:border-accent-strong/35 hover:text-accent"
         >
-          <Lock size={13} />
+          <Lock size={12} />
           Demo Credentials
         </button>
       )}
@@ -61,91 +64,91 @@ function TechChips({ tech, limit }) {
   const shown = tech.slice(0, limit)
   const extra = tech.length - shown.length
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-1.5">
       {shown.map((t) => (
-        <span key={t} className="rounded-lg border border-line bg-background/40 px-3 py-1 font-mono text-[11px] text-muted transition-all duration-300 hover:border-accent/40 hover:text-text hover:bg-accent/5 tech-badge-shine">
+        <Badge key={t} variant="outline" className="rounded-lg px-2.5 py-1 font-mono text-[11px]">
           {t}
-        </span>
+        </Badge>
       ))}
       {extra > 0 && (
-        <span className="rounded-lg border border-line px-3 py-1 font-mono text-[11px] text-faint">+{extra}</span>
+        <Badge variant="outline" className="rounded-lg px-2.5 py-1 font-mono text-[11px]">
+          +{extra}
+        </Badge>
       )}
     </div>
   )
 }
 
-export default function ProjectCard({ project, onOpenCaseStudy, onShowCredentials }) {
-  if (project.featured) {
+export default function ProjectCard({ project, onOpenCaseStudy, onShowCredentials, featured = false, wide = false }) {
+  if (featured) {
     return (
-      <CardTilt className="rounded-3xl" depth={10} scaleOnHover={1.01}>
-        <article
-          className="card-edge card-hover group overflow-hidden rounded-3xl"
-          style={{
-            '--edge-a': 'rgba(139, 92, 246, 0.5)',
-            '--edge-b': 'rgba(56, 189, 248, 0.35)',
-            '--edge-glow': 'rgba(139, 92, 246, 0.25)',
-            '--hover-glow': 'rgba(139, 92, 246, 0.35)',
-          }}
-        >
-          <div className="grid lg:grid-cols-2">
-            <div className="relative p-5 sm:p-7 lg:border-r lg:border-line">
-              <div className="overflow-hidden rounded-2xl">
-                <div className="transition-transform duration-700 ease-out group-hover:scale-[1.04]">
-                  <ProjectPreview variant={project.preview} screenshots={project.screenshots} />
-                </div>
-              </div>
-              <span className="absolute left-8 top-8 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-1.5 text-[11px] font-medium text-white shadow-xl shadow-violet-600/30">
-                <Sparkles size={12} />
-                Latest Project
-              </span>
+      <Card as="article" className="group overflow-hidden">
+        <div className="grid lg:grid-cols-[1.05fr_1fr]">
+          <CardMedia className="relative border-b border-line bg-card-muted lg:border-b-0 lg:border-r">
+            <div className="absolute left-5 top-5 z-10">
+              <Badge variant="accent" className="bg-card/90 backdrop-blur-sm">
+                Featured Case Study
+              </Badge>
             </div>
+            <ProjectPreview variant={project.preview} screenshots={project.screenshots} />
+          </CardMedia>
 
-            <div className="flex flex-col p-6 sm:p-8 lg:p-10">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="font-mono text-[11px] text-faint">{project.year}</span>
-                <span className="h-px w-6 bg-accent/40" aria-hidden="true" />
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">Case Study</span>
-              </div>
-              <h3 className="mt-4 font-display text-2xl font-semibold tracking-tight text-text">{project.name}</h3>
-              <p className="mt-2 text-[15px] font-medium text-muted">{project.tagline}</p>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{project.description}</p>
-              <div className="mt-6"><TechChips tech={project.tech} limit={6} /></div>
-              <div className="mt-8 border-t border-line pt-6">
-                <ProjectActions project={project} onOpenCaseStudy={onOpenCaseStudy} onShowCredentials={onShowCredentials} size="md" />
-              </div>
+          <CardBody className="flex flex-col justify-center p-6 sm:p-9 lg:p-10">
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs text-faint">{project.year}</span>
+              <span className="h-px w-8 accent-hairline" aria-hidden="true" />
+              <span className="type-kicker text-accent">Case Study</span>
             </div>
-          </div>
-        </article>
-      </CardTilt>
+            <h3 className="type-h3 mt-4 font-semibold text-foreground">{project.name}</h3>
+            <p className="mt-2 text-[15px] font-medium text-foreground/85">{project.tagline}</p>
+            <p className="mt-3 text-sm leading-relaxed text-muted">{project.description}</p>
+            <div className="mt-6">
+              <TechChips tech={project.tech} limit={6} />
+            </div>
+            <div className="mt-8 border-t border-line pt-6">
+              <ProjectActions
+                project={project}
+                onOpenCaseStudy={onOpenCaseStudy}
+                onShowCredentials={onShowCredentials}
+                size="md"
+              />
+            </div>
+          </CardBody>
+        </div>
+      </Card>
     )
   }
 
   return (
-    <CardTilt className="h-full rounded-2xl" depth={8} scaleOnHover={1.02}>
-      <article
-        className="card-tinted card-hover group flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-500"
-        style={{
-          '--tint': 'rgba(167, 139, 250, 0.05)',
-          '--tint-2': 'rgba(56, 189, 248, 0.03)',
-          '--hover-glow': 'rgba(139, 92, 246, 0.25)',
-        }}
-      >
-        <div className="p-5">
-          <ProjectPreview variant={project.preview} screenshots={project.screenshots} />
-        </div>
-        <div className="flex flex-1 flex-col p-6 pt-2">
+    <Card as="article" className="group flex h-full flex-col overflow-hidden">
+      <div className={wide ? 'grid sm:grid-cols-[0.95fr_1.05fr]' : 'flex flex-1 flex-col'}>
+        <CardMedia className={wide ? 'border-b border-line bg-card-muted sm:border-b-0 sm:border-r' : 'p-6 pb-0 sm:p-8 sm:pb-0'}>
+          <div className={wide ? 'h-full' : 'overflow-hidden rounded-xl border border-line'}>
+            <ProjectPreview variant={project.preview} screenshots={project.screenshots} />
+          </div>
+        </CardMedia>
+
+        <CardBody className={wide ? 'flex flex-col justify-center' : 'flex flex-1 flex-col pt-5'}>
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge project={project} />
-            <span className="font-mono text-[11px] text-faint">{project.year}</span>
+            <span className="font-mono text-xs text-faint">{project.year}</span>
           </div>
-          <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-text">{project.name}</h3>
+          <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-foreground">
+            {project.name}
+          </h3>
           <p className="mt-2 text-sm leading-relaxed text-muted">{project.tagline}</p>
-          <div className="mt-5"><TechChips tech={project.tech} limit={4} /></div>
-          <div className="mt-auto pt-6">
-            <ProjectActions project={project} onOpenCaseStudy={onOpenCaseStudy} onShowCredentials={onShowCredentials} />
+          <div className="mt-5">
+            <TechChips tech={project.tech} limit={wide ? 6 : 4} />
           </div>
-        </div>
-      </article>
-    </CardTilt>
+          <div className="mt-auto pt-6">
+            <ProjectActions
+              project={project}
+              onOpenCaseStudy={onOpenCaseStudy}
+              onShowCredentials={onShowCredentials}
+            />
+          </div>
+        </CardBody>
+      </div>
+    </Card>
   )
 }

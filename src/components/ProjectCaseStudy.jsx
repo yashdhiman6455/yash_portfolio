@@ -32,8 +32,8 @@ const flowIcons = {
 function Section({ title, children }) {
   return (
     <section className="mt-9 first:mt-0">
-      <h3 className="flex items-center gap-2.5 font-display text-base font-semibold text-text">
-        <span className="h-4 w-1 rounded-full bg-gradient-to-b from-accent to-accent-2" aria-hidden="true" />
+      <h3 className="flex items-center gap-2.5 font-display text-base font-semibold text-foreground">
+        <span className="accent-gradient-bg h-4 w-1 rounded-full" aria-hidden="true" />
         {title}
       </h3>
       <div className="mt-4">{children}</div>
@@ -101,13 +101,13 @@ export default function ProjectCaseStudy({ project, onClose }) {
             className="pointer-events-none absolute inset-0 flex items-end justify-center sm:items-center sm:p-6"
           >
             <motion.div
-              className="pointer-events-auto flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line-strong/30 bg-background/95 shadow-2xl shadow-black/50 backdrop-blur-xl sm:max-h-[85dvh] sm:rounded-2xl"
+              className="pointer-events-auto flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line-strong bg-background/95 shadow-2xl shadow-black/50 backdrop-blur-xl sm:max-h-[85dvh] sm:rounded-2xl"
               initial={{ opacity: 0, y: reduce ? 0 : 48, scale: reduce ? 1 : 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: reduce ? 0 : 32, scale: reduce ? 1 : 0.97 }}
               transition={{ duration: 0.4, ease: EASE }}
             >
-              <header className="flex items-start justify-between gap-4 border-b border-line-strong/30 px-6 py-5 sm:px-8">
+              <header className="flex items-start justify-between gap-4 border-b border-line-strong px-6 py-5 sm:px-8">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="inline-flex items-center rounded-full border border-accent/30 bg-accent/10 px-3 py-0.5 text-[11px] font-medium text-accent">
@@ -117,7 +117,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
                   </div>
                   <h2
                     id="case-study-title"
-                    className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-text"
+                    className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-foreground"
                   >
                     {project.name}
                   </h2>
@@ -128,7 +128,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close case study"
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line-strong/50 text-muted transition-all duration-300 hover:border-accent/50 hover:text-text hover:bg-surface/50"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line-strong text-muted transition-all duration-300 hover:border-accent-strong/40 hover:text-foreground hover:bg-card-muted"
                 >
                   <X size={17} />
                 </button>
@@ -148,7 +148,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
 
                   {project.problem && project.solution && (
                     <div className="mt-9 grid gap-4 sm:grid-cols-2">
-                      <div className="rounded-xl border border-line bg-surface/50 p-5 backdrop-blur-sm">
+                      <div className="rounded-xl border border-line bg-card-muted p-5 backdrop-blur-sm">
                         <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-faint">
                           Problem
                         </h3>
@@ -165,7 +165,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
 
                   {project.flow.length > 0 && (
                     <Section title="Architecture — How It Works">
-                      <div className="relative ml-2 border-l border-line-strong/50 pl-6">
+                      <div className="relative ml-2 border-l border-line-strong pl-6">
                         {project.flow.map((step, i) => {
                           const Icon = flowIcons[step.label]
                           return (
@@ -184,10 +184,10 @@ export default function ProjectCaseStudy({ project, onClose }) {
                                 {Icon ? <Icon size={11} className="text-accent" /> : null}
                               </span>
                               <div className="flex flex-wrap items-baseline gap-x-2.5">
-                                <span className="font-mono text-xs font-medium text-text">
+                                <span className="font-mono text-xs font-medium text-foreground">
                                   {String(i + 1).padStart(2, '0')}
                                 </span>
-                                <span className="text-sm font-semibold text-text">{step.label}</span>
+                                <span className="text-sm font-semibold text-foreground">{step.label}</span>
                               </div>
                               <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
                                 {step.detail}
@@ -221,7 +221,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
                         {project.highlights.map((highlight) => (
                           <div
                             key={highlight}
-                            className="flex items-center gap-2.5 rounded-lg border border-line bg-surface/50 px-3.5 py-2.5 text-[13px] text-muted backdrop-blur-sm"
+                            className="flex items-center gap-2.5 rounded-lg border border-line bg-card-muted px-3.5 py-2.5 text-[13px] text-muted backdrop-blur-sm"
                           >
                             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                             {highlight}
@@ -249,7 +249,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
                       {project.tech.map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-lg border border-line bg-surface-2/50 px-3 py-1 font-mono text-[11px] text-muted tech-badge-shine"
+                          className="rounded-lg border border-line bg-background-soft px-3 py-1 font-mono text-[11px] text-muted"
                         >
                           {tech}
                         </span>
@@ -268,7 +268,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
                 </motion.div>
               </div>
 
-              <footer className="flex flex-wrap items-center gap-3 border-t border-line-strong/30 px-6 py-5 sm:px-8">
+              <footer className="flex flex-wrap items-center gap-3 border-t border-line-strong px-6 py-5 sm:px-8">
                 {project.links.demo && (
                   <Button href={project.links.demo} size="sm">
                     Live Demo
